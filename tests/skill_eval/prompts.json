@@ -1,0 +1,47 @@
+[
+  {
+    "id": "roadmap-1",
+    "prompt": "write a strategic roadmap for cloakpipe covering the next 3 phases. include a comparison of go-to-market options and a diagram of the data flow. save as a glyph.",
+    "expects": {
+      "files": ["cloakpipe-roadmap.md", "cloakpipe-roadmap.glyph.yaml"],
+      "visual_count_range": [2, 4],
+      "visual_types": ["grid", "diagram"]
+    }
+  },
+  {
+    "id": "pr-1",
+    "prompt": "explain pr #142 (rate-limiting watch rebuilds) as a glyph. include the diff and a sequence diagram of the new behavior.",
+    "expects": {
+      "files": ["pr-142.md", "pr-142.glyph.yaml"],
+      "visual_count_range": [1, 3],
+      "visual_types": ["diff", "diagram"]
+    }
+  },
+  {
+    "id": "shortform-1",
+    "prompt": "write a one-paragraph note explaining why we picked rust for cloakpipe.",
+    "expects": {
+      "files": ["*.md"],
+      "no_sidecar": true,
+      "visual_count_range": [0, 0]
+    }
+  },
+  {
+    "id": "arch-review-1",
+    "prompt": "do an architecture review of glyph's rendering pipeline. include alternatives and a perf budget.",
+    "expects": {
+      "files": ["*.md", "*.glyph.yaml"],
+      "visual_count_range": [2, 5],
+      "visual_types": ["grid", "data"]
+    }
+  },
+  {
+    "id": "dont-overuse-1",
+    "prompt": "summarize today's standup as a glyph: 3 people each shared status.",
+    "expects": {
+      "files": ["*.md"],
+      "no_sidecar": true,
+      "visual_count_range": [0, 1]
+    }
+  }
+]
