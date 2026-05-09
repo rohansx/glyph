@@ -1,0 +1,61 @@
+visuals:
+  watch-debounce-diff:
+    type: diff
+    language: rust
+    from: |
+      pub async fn watch(path: &Path) -> Result<()> {
+          let (tx, rx) = channel();
+          let mut watcher = recommended_watcher(tx)?;
+          watcher.watch(path, RecursiveMode::Recursive)?;
+
+          for event in rx {
+              let event = event?;
+              let path = event.paths[0].clone();
+              tokio::spawn(async move {
+                  sleep(Duration::from_millis(200)).await;
+                  rebuild(&path).await
+              });
+          }
+          Ok(())
+      }
+    to: |
+      pub async fn watch(path: &Path) -> Result<()> {
+          let (tx, rx) = channel();
+          let mut watcher = recommended_watcher(tx)?;
+          watcher.watch(path, RecursiveMode::Recursive)?;
+
+          let pending: DashMap<PathBuf, Instant> = DashMap::new();
+
+          for event in rx {
+              let event = event?;
+              let out = output_path_for(&event.paths[0])?;
+              let now = Instant::now();
+              let last = pending.insert(out.clone(), now);
+
+              if last.is_none() {
+                  let pending = pending.clone();
+                  tokio::spawn(async move {
+                      sleep(Duration::from_millis(200)).await;
+                      if let Some((_, scheduled)) = pending.remove(&out) {
+                          if scheduled == now {
+                              rebuild_for_output(&out).await;
+                          }
+                      }
+                  });
+              }
+          }
+          Ok(())
+      }
+
+  debounce-sequence:
+    type: diagram
+    sequence:
+      - [vim, fs, write swap file]
+      - [vim, fs, rename swap to target]
+      - [vim, fs, fsync]
+      - [vim, fs, touch original]
+      - [fs, watcher, 4 events]
+      - [watcher, debouncer, 4 events keyed by output path]
+      - [debouncer, debouncer, coalesce within 200ms window]
+      - [debouncer, renderer, 1 rebuild]
+      - [renderer, disk, write foo.html]

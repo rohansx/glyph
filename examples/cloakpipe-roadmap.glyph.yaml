@@ -1,0 +1,38 @@
+visuals:
+  go-to-market-comparison:
+    type: grid
+    cols: 3
+    cards:
+      - title: direct enterprise
+        badge: rejected
+        body: long sales cycles, requires soc2 before pilots, kills 12 months we don't have.
+      - title: b2b2b via ai companies
+        badge: selected
+        body: ai cos own the regulated-industry relationships. we provide the rails. shorter cycles, recurring revenue tied to their growth.
+      - title: oss-only
+        badge: rejected
+        body: no revenue path. the people who need redaction also need vendor accountability — they won't deploy a community project against pii.
+
+  data-flow:
+    type: diagram
+    flow:
+      - [client app, glyph proxy, raw prompt with pii]
+      - [glyph proxy, vault, tokenize pii]
+      - [vault, glyph proxy, pseudonymized prompt]
+      - [glyph proxy, llm, pseudonymized prompt]
+      - [llm, glyph proxy, response]
+      - [glyph proxy, vault, detokenize]
+      - [vault, glyph proxy, plain response]
+      - [glyph proxy, client app, plain response]
+
+  deal-lifecycle:
+    type: diagram
+    state:
+      - [inbound, scoping, intro call booked]
+      - [scoping, technical-eval, requirements clear]
+      - [scoping, dropped, no fit]
+      - [technical-eval, contract, poc passes]
+      - [technical-eval, dropped, perf or compliance gap]
+      - [contract, pilot, signed]
+      - [pilot, paying, conversion]
+      - [pilot, dropped, churn]

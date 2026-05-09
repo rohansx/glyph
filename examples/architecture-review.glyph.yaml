@@ -1,0 +1,39 @@
+visuals:
+  proposed-pipeline:
+    type: diagram
+    flow:
+      - [.md + .glyph.yaml, parser, source files]
+      - [parser, ast, commonmark + admonitions]
+      - [ast, sidecar-loader, ast]
+      - [.glyph.yaml, sidecar-loader, yaml]
+      - [sidecar-loader, resolver, ast + validated sidecar]
+      - [resolver, components, ast with visual nodes resolved]
+      - [components, theme-injector, html fragments]
+      - [theme-injector, assembler, themed html]
+      - [assembler, disk, single .html file]
+
+  pipeline-alternatives:
+    type: grid
+    cols: 3
+    cards:
+      - title: single-pass (proposed)
+        badge: selected
+        body: walk ast once, resolve visuals inline, emit html at the end. simplest, fastest for small docs, cleanest stage boundaries.
+      - title: multi-pass
+        badge: rejected
+        body: separate passes for parse, resolve, validate, render, theme. easier to reason about each pass, but doubles parse cost and adds intermediate-state complexity. revisit if perf demands it.
+      - title: streaming
+        badge: deferred
+        body: emit html progressively as the parser produces ast nodes. required only for very large docs (>10k lines). rewrite, not a refactor — defer until real demand.
+
+  perf-budget:
+    type: data
+    columns: [stage, target, notes]
+    rows:
+      - ["parse", "10ms", "markdown-rs is fast; scales linearly with doc length"]
+      - ["sidecar load + validate", "5ms", "yaml is small; serde_yaml + json schema check"]
+      - ["visual resolve", "5ms", "hash lookup per visual marker"]
+      - ["component render (per visual)", "10ms", "native components; mermaid passthrough is 30-50ms"]
+      - ["theme inject", "5ms", "constant — single template assembly"]
+      - ["assembly + write", "10ms", "write to disk"]
+      - ["total budget (6 visuals)", "<100ms", "target for the marquee example"]
