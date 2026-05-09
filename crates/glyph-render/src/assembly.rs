@@ -29,7 +29,9 @@ fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> any
             out.push_str("</p>\n");
         }
         Node::Heading(h) => {
-            write!(out, "<h{}>", h.depth)?;
+            let text = inline_to_text(&h.children);
+            let slug = slugify(&text);
+            write!(out, "<h{} id=\"{}\">", h.depth, slug)?;
             for c in &h.children { render_inline(c, out)?; }
             writeln!(out, "</h{}>", h.depth)?;
         }
@@ -115,6 +117,74 @@ fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> any
     Ok(())
 }
 
+pub fn inline_to_text(nodes: &[Node]) -> String {
+    let mut s = String::new();
+    for n in nodes {
+        match n {
+            Node::Text(t) => s.push_str(&t.value),
+            Node::Strong(x) => s.push_str(&inline_to_text(&x.children)),
+            Node::Emphasis(x) => s.push_str(&inline_to_text(&x.children)),
+            Node::InlineCode(c) => s.push_str(&c.value),
+            Node::Link(l) => s.push_str(&inline_to_text(&l.children)),
+            _ => {}
+        }
+    }
+    s
+}
+
+pub fn slugify(s: &str) -> String {
+    let mut out = String::new();
+    let mut last_dash = true;
+    for c in s.chars() {
+        if c.is_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+            last_dash = false;
+        } else if !last_dash {
+            out.push('-');
+            last_dash = true;
+        }
+    }
+    while out.ends_with('-') { out.pop(); }
+    out
+}
+
+pub fn build_toc(root: &Node) -> Option<String> {
+    let mut entries: Vec<(u8, String, String)> = Vec::new();
+    collect_h2_headings(root, &mut entries);
+    if entries.iter().filter(|(d, _, _)| *d == 2).count() < 2 {
+        return None;
+    }
+    let mut s = String::from("<nav class=\"toc\" aria-label=\"contents\"><ul>");
+    for (depth, text, slug) in &entries {
+        if *depth == 2 {
+            s.push_str(&format!("<li><a href=\"#{slug}\">{}</a></li>", html_escape(text)));
+        }
+    }
+    s.push_str("</ul></nav>");
+    Some(s)
+}
+
+fn collect_h2_headings(n: &Node, out: &mut Vec<(u8, String, String)>) {
+    if let Node::Heading(h) = n {
+        let text = inline_to_text(&h.children);
+        let slug = slugify(&text);
+        out.push((h.depth, text, slug));
+    }
+    if let Some(children) = node_children(n) {
+        for c in children { collect_h2_headings(c, out); }
+    }
+}
+
+fn node_children(n: &Node) -> Option<&[Node]> {
+    match n {
+        Node::Root(r) => Some(&r.children),
+        Node::Blockquote(b) => Some(&b.children),
+        Node::List(l) => Some(&l.children),
+        Node::ListItem(l) => Some(&l.children),
+        _ => None,
+    }
+}
+
 fn render_inline(n: &Node, out: &mut String) -> anyhow::Result<()> {
     match n {
         Node::Text(t) => out.push_str(&html_escape(&t.value)),
@@ -160,6 +230,30 @@ pub fn assemble_html(title: &str, body: &str, css: &str) -> String {
   <style>{css}</style>
 </head>
 <body>
+  <main class="glyph-doc">
+    {body}
+  </main>
+</body>
+</html>
+"#
+    )
+}
+
+pub fn assemble_with_toc(title: &str, toc: &str, body: &str, css: &str) -> String {
+    if toc.is_empty() {
+        return assemble_html(title, body, css);
+    }
+    format!(
+        r#"<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <style>{css}</style>
+</head>
+<body class="has-toc">
+  <aside class="toc-rail">{toc}</aside>
   <main class="glyph-doc">
     {body}
   </main>

@@ -108,3 +108,21 @@ th { font-weight: 600; }
   pre, .callout, .visual { break-inside: avoid; page-break-inside: avoid; }
   h1, h2, h3 { page-break-after: avoid; }
 }
+
+/* sticky toc layout */
+body.has-toc { display: grid; grid-template-columns: 220px 1fr; max-width: 1024px; margin: 0 auto; }
+.toc-rail { position: sticky; top: 1.5rem; align-self: start; padding: 1.5rem 1rem; max-height: 100vh; overflow-y: auto; }
+.toc { font-size: 0.88rem; }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0.3rem 0; }
+.toc a { color: var(--fg-muted); }
+.toc a:hover { color: var(--fg); }
+
+@media (max-width: 800px) {
+  body.has-toc { display: block; }
+  .toc-rail { display: none; }
+}
+
+@media print {
+  .toc-rail { display: none; }
+}
