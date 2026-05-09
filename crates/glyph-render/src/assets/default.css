@@ -1,2 +1,110 @@
-/* placeholder — full theme in Task 1.5 */
-body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+/* glyph default theme — v0.1 */
+:root {
+  --fg: #1a1a1a;
+  --fg-muted: #555;
+  --bg: #fff;
+  --accent: #2563eb;
+  --rule: #e5e5e5;
+  --code-bg: #f5f5f5;
+  --note-bg: #f3f4f6;
+  --note-fg: #374151;
+  --tip-bg: #ecfdf5;
+  --tip-fg: #065f46;
+  --warning-bg: #fffbeb;
+  --warning-fg: #92400e;
+  --risk-bg: #fef2f2;
+  --risk-fg: #991b1b;
+  --visual-bg: #f9fafb;
+  --visual-border: #d1d5db;
+  --font-body: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  color: var(--fg);
+  background: var(--bg);
+  line-height: 1.65;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glyph-doc {
+  max-width: 720px;
+  margin: 2.5rem auto;
+  padding: 0 1.25rem;
+}
+
+h1, h2, h3, h4 {
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+}
+h1 { font-size: 2rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.4rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0.8rem 0; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+
+blockquote {
+  margin: 1rem 0;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--rule);
+  color: var(--fg-muted);
+}
+
+/* admonition callouts (rendered by glyph-components in Task 2.x) */
+.callout {
+  margin: 1.2rem 0;
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  border-left: 4px solid currentColor;
+}
+.callout-title { font-weight: 600; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+.callout-note { background: var(--note-bg); color: var(--note-fg); }
+.callout-tip { background: var(--tip-bg); color: var(--tip-fg); }
+.callout-warning { background: var(--warning-bg); color: var(--warning-fg); }
+.callout-risk { background: var(--risk-bg); color: var(--risk-fg); }
+
+/* visual placeholder (full styling per visual type added later) */
+.visual {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--visual-bg);
+  border: 1px solid var(--visual-border);
+  border-radius: 8px;
+}
+
+/* code */
+code, pre { font-family: var(--font-mono); font-size: 0.9em; }
+code { background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 0.9rem 1rem; border-radius: 6px; overflow-x: auto; line-height: 1.5; }
+pre code { background: transparent; padding: 0; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; }
+
+/* mobile */
+@media (max-width: 640px) {
+  .glyph-doc { margin: 1.5rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; }
+}
+
+/* print */
+@media print {
+  body { font-size: 11pt; color: #000; background: #fff; }
+  .glyph-doc { max-width: none; margin: 0; padding: 0; }
+  a { color: #000; text-decoration: underline; }
+  pre, .callout, .visual { break-inside: avoid; page-break-inside: avoid; }
+  h1, h2, h3 { page-break-after: avoid; }
+}
