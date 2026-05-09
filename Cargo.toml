@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/glyph-core",
     "crates/glyph-render",
+    "crates/glyph-cli",
 ]
 
 [workspace.package]
