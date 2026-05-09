@@ -15,6 +15,7 @@ clap.workspace = true
 serde.workspace = true
 toml.workspace = true
 walkdir.workspace = true
+notify.workspace = true
 glyph-core = { path = "../glyph-core" }
 glyph-render = { path = "../glyph-render" }
 glyph-skill = { path = "../glyph-skill" }

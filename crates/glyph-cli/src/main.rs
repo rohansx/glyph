@@ -24,6 +24,8 @@ enum Command {
     },
     /// scaffold .glyph/, glyph.toml, and the claude code skill into the cwd
     Init,
+    /// watch a path and re-render markdown files on change
+    Watch { path: PathBuf },
     /// list available visual types or show their schemas
     Visuals {
         /// list all visual types
@@ -43,6 +45,7 @@ fn main() -> Result<()> {
     match cli.command {
         Command::Render { input, output } => commands::render::run(input, output),
         Command::Init => commands::init::run(),
+        Command::Watch { path } => commands::watch::run(path),
         Command::Visuals { list, show, schema } => {
             if let Some(t) = schema {
                 commands::visuals::schema(&t)
