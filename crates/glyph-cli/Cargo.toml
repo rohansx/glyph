@@ -21,3 +21,4 @@ glyph-render = { path = "../glyph-render" }
 tempfile = "3"
 assert_cmd = "2"
 predicates = "3"
+serde_json.workspace = true

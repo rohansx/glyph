@@ -22,11 +22,34 @@ enum Command {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// list available visual types or show their schemas
+    Visuals {
+        /// list all visual types
+        #[arg(long)]
+        list: bool,
+        /// human-readable detail for one type
+        #[arg(long)]
+        show: Option<String>,
+        /// emit json schema for one type
+        #[arg(long)]
+        schema: Option<String>,
+    },
 }
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Render { input, output } => commands::render::run(input, output),
+        Command::Visuals { list, show, schema } => {
+            if let Some(t) = schema {
+                commands::visuals::schema(&t)
+            } else if let Some(t) = show {
+                commands::visuals::show(&t)
+            } else if list {
+                commands::visuals::list()
+            } else {
+                commands::visuals::list()
+            }
+        }
     }
 }
