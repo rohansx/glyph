@@ -1,9 +1,117 @@
+use glyph_core::Sidecar;
 use markdown::{mdast::Node, to_mdast, ParseOptions};
 use std::fmt::Write;
 use syntect::easy::HighlightLines;
 use syntect::highlighting::{Theme, ThemeSet};
 use syntect::html::{styled_line_to_highlighted_html, IncludeBackground};
 use syntect::parsing::SyntaxSet;
+
+pub fn render_body_with_visuals(src: &str, sidecar: Option<&Sidecar>) -> anyhow::Result<String> {
+    let mut opts = ParseOptions::gfm();
+    opts.constructs.frontmatter = true;
+    let root = to_mdast(src, &opts).map_err(|e| anyhow::anyhow!("{}", e))?;
+    let mut out = String::new();
+    let ss = SyntaxSet::load_defaults_newlines();
+    let ts = ThemeSet::load_defaults();
+    let theme = ts
+        .themes
+        .get("InspiredGitHub")
+        .unwrap_or_else(|| ts.themes.values().next().expect("theme"));
+    render_node_with_visuals(&root, &mut out, &ss, theme, sidecar)?;
+    Ok(out)
+}
+
+fn detect_admonition_kind(node: &Node) -> Option<(String, String)> {
+    if let Node::Blockquote(b) = node {
+        let first = b.children.first()?;
+        if let Node::Paragraph(p) = first {
+            let text = p.children.iter().find_map(|c| match c {
+                Node::Text(t) => Some(t.value.clone()),
+                _ => None,
+            })?;
+            let trimmed = text.trim_start();
+            let bracket = trimmed.strip_prefix("[!")?;
+            let close = bracket.find(']')?;
+            let kind = bracket[..close].to_lowercase();
+            let rest = bracket[close + 1..].trim_start().to_string();
+            return Some((kind, rest));
+        }
+    }
+    None
+}
+
+fn render_node_with_visuals(
+    n: &Node,
+    out: &mut String,
+    ss: &SyntaxSet,
+    theme: &Theme,
+    sidecar: Option<&Sidecar>,
+) -> anyhow::Result<()> {
+    if let Some((kind, rest)) = detect_admonition_kind(n) {
+        if kind == "visual" {
+            let name = rest.split_whitespace().next().unwrap_or("");
+            if let Some(sc) = sidecar {
+                if let Some(v) = sc.visuals.get(name) {
+                    out.push_str(&glyph_components::render_visual(name, v)?);
+                    return Ok(());
+                }
+            }
+            // unresolved visual is caught earlier in render_with_sidecar
+            return Ok(());
+        }
+        // generic callout
+        let label = kind.to_uppercase();
+        out.push_str(&format!("<aside class=\"callout callout-{}\">", kind));
+        out.push_str(&format!("<div class=\"callout-title\">{}</div>", label));
+        let Node::Blockquote(b) = n else { unreachable!() };
+        for (i, c) in b.children.iter().enumerate() {
+            if i == 0 {
+                if let Node::Paragraph(p) = c {
+                    let mut buf = String::new();
+                    let mut first_text_done = false;
+                    for inline in &p.children {
+                        if !first_text_done {
+                            if let Node::Text(t) = inline {
+                                let trimmed = t.value.trim_start();
+                                if let Some(rest_after) = trimmed.strip_prefix("[!") {
+                                    if let Some(close) = rest_after.find(']') {
+                                        let after = &rest_after[close + 1..];
+                                        let after_first_line =
+                                            after.splitn(2, '\n').nth(1).unwrap_or("");
+                                        if !after_first_line.is_empty() {
+                                            buf.push_str(&html_escape(after_first_line));
+                                        }
+                                        first_text_done = true;
+                                        continue;
+                                    }
+                                }
+                            }
+                        }
+                        let mut tmp = String::new();
+                        render_inline(inline, &mut tmp)?;
+                        buf.push_str(&tmp);
+                    }
+                    if !buf.trim().is_empty() {
+                        out.push_str("<p>");
+                        out.push_str(buf.trim());
+                        out.push_str("</p>\n");
+                    }
+                }
+                continue;
+            }
+            render_node_with_visuals(c, out, ss, theme, sidecar)?;
+        }
+        out.push_str("</aside>\n");
+        return Ok(());
+    }
+    if let Node::Root(r) = n {
+        for c in &r.children {
+            render_node_with_visuals(c, out, ss, theme, sidecar)?;
+        }
+        return Ok(());
+    }
+    render_node(n, out, ss, theme)
+}
 
 pub fn render_body(src: &str) -> anyhow::Result<String> {
     let mut opts = ParseOptions::gfm();

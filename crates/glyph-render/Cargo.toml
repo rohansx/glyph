@@ -8,5 +8,6 @@ license.workspace = true
 [dependencies]
 anyhow.workspace = true
 glyph-core = { path = "../glyph-core" }
+glyph-components = { path = "../glyph-components" }
 markdown.workspace = true
 syntect.workspace = true
