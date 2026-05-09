@@ -12,6 +12,8 @@ path = "src/main.rs"
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
+serde.workspace = true
+toml.workspace = true
 glyph-core = { path = "../glyph-core" }
 glyph-render = { path = "../glyph-render" }
 

@@ -3,6 +3,7 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 mod commands;
+mod config;
 
 #[derive(Parser)]
 #[command(name = "glyph", version, about = "render markdown to polished html")]
