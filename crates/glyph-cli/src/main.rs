@@ -22,6 +22,8 @@ enum Command {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// scaffold .glyph/, glyph.toml, and the claude code skill into the cwd
+    Init,
     /// list available visual types or show their schemas
     Visuals {
         /// list all visual types
@@ -40,6 +42,7 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Render { input, output } => commands::render::run(input, output),
+        Command::Init => commands::init::run(),
         Command::Visuals { list, show, schema } => {
             if let Some(t) = schema {
                 commands::visuals::schema(&t)
