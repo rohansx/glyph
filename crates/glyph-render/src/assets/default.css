@@ -138,3 +138,7 @@ body.has-toc { display: grid; grid-template-columns: 220px 1fr; max-width: 1024p
 .badge-rejected { background: var(--risk-bg); color: var(--risk-fg); }
 .badge-deferred { background: var(--note-bg); color: var(--note-fg); }
 @media (max-width: 800px) { .visual-grid { grid-template-columns: 1fr; } }
+
+/* diagram visual */
+.visual-diagram { padding: 1rem; background: var(--visual-bg); border: 1px solid var(--visual-border); border-radius: 8px; text-align: center; margin: 1.5rem 0; }
+.visual-diagram svg { max-width: 100%; height: auto; display: inline-block; }
