@@ -4,6 +4,7 @@ members = [
     "crates/glyph-core",
     "crates/glyph-render",
     "crates/glyph-cli",
+    "crates/glyph-components",
 ]
 
 [workspace.package]

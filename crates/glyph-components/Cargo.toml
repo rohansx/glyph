@@ -1,0 +1,11 @@
+[package]
+name = "glyph-components"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+glyph-core = { path = "../glyph-core" }
+minijinja.workspace = true
