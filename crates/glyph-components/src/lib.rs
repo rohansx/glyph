@@ -5,9 +5,9 @@ pub trait Component {
     fn render(&self, name: &str, visual: &Visual) -> Result<String>;
 }
 
-pub mod grid;
 pub mod callout;
 pub mod diagram;
+pub mod grid;
 
 pub fn render_visual(name: &str, visual: &Visual) -> Result<String> {
     match visual {

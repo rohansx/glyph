@@ -27,7 +27,9 @@ pub fn to_mermaid_source(visual: &Visual) -> Result<String> {
         for [from, to, label] in edges {
             s.push_str(&format!(
                 "  {} -->|{}| {}\n",
-                sanitize_id(from), label, sanitize_id(to)
+                sanitize_id(from),
+                label,
+                sanitize_id(to)
             ));
         }
         return Ok(s);
@@ -37,7 +39,9 @@ pub fn to_mermaid_source(visual: &Visual) -> Result<String> {
         for [from, to, label] in msgs {
             s.push_str(&format!(
                 "  {}->>{}: {}\n",
-                sanitize_id(from), sanitize_id(to), label
+                sanitize_id(from),
+                sanitize_id(to),
+                label
             ));
         }
         return Ok(s);
@@ -47,7 +51,9 @@ pub fn to_mermaid_source(visual: &Visual) -> Result<String> {
         for [from, to, label] in transitions {
             s.push_str(&format!(
                 "  {} --> {}: {}\n",
-                sanitize_id(from), sanitize_id(to), label
+                sanitize_id(from),
+                sanitize_id(to),
+                label
             ));
         }
         return Ok(s);
@@ -59,10 +65,12 @@ fn sanitize_id(s: &str) -> String {
     // Mermaid stateDiagram-v2 in particular rejects ids containing hyphens or
     // quotes. Normalise punctuation/whitespace to underscores so user-friendly
     // labels in the sidecar (e.g. "technical-eval", "client app") still parse.
-    s.chars().map(|c| match c {
-        ' ' | '-' | '"' | '\'' => '_',
-        c => c,
-    }).collect()
+    s.chars()
+        .map(|c| match c {
+            ' ' | '-' | '"' | '\'' => '_',
+            c => c,
+        })
+        .collect()
 }
 
 fn render_via_mermaid_cli(mmd: &str) -> Result<String> {
@@ -76,8 +84,10 @@ fn render_via_mermaid_cli(mmd: &str) -> Result<String> {
     }
 
     let status = Command::new("mmdc")
-        .arg("-i").arg(&in_path)
-        .arg("-o").arg(&out_path)
+        .arg("-i")
+        .arg(&in_path)
+        .arg("-o")
+        .arg(&out_path)
         .arg("-q")
         .status();
 
@@ -89,7 +99,11 @@ fn render_via_mermaid_cli(mmd: &str) -> Result<String> {
         }
         Err(e) => return Err(e.into()),
         Ok(s) if !s.success() => {
-            return Err(anyhow!("mmdc failed (exit {:?}); mermaid source was:\n{}", s.code(), mmd));
+            return Err(anyhow!(
+                "mmdc failed (exit {:?}); mermaid source was:\n{}",
+                s.code(),
+                mmd
+            ));
         }
         Ok(_) => {}
     }
@@ -107,5 +121,8 @@ fn strip_xml_decl(s: &str) -> String {
 }
 
 fn html_escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
 }

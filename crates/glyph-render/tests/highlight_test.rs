@@ -5,7 +5,11 @@ fn fenced_rust_gets_highlighted() {
     let src = "```rust\nfn main() {}\n```";
     let html = render_markdown_only(src).unwrap();
     // syntect emits inline style spans with `style=` attributes
-    assert!(html.contains("style=") && html.contains("fn"), "got: {}", html);
+    assert!(
+        html.contains("style=") && html.contains("fn"),
+        "got: {}",
+        html
+    );
 }
 
 #[test]

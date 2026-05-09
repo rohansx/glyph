@@ -24,7 +24,11 @@ fn responsive_max_width() {
 fn doc_layout_includes_toc_for_multiple_h2_headings() {
     let src = "# title\n\n## section a\n\nbody a\n\n## section b\n\nbody b\n";
     let html = glyph_render::render_markdown_only(src).unwrap();
-    assert!(html.contains("class=\"toc\""), "expected TOC; got: {}", html);
+    assert!(
+        html.contains("class=\"toc\""),
+        "expected TOC; got: {}",
+        html
+    );
     assert!(html.contains("section a"));
     assert!(html.contains("section b"));
 }
@@ -33,7 +37,11 @@ fn doc_layout_includes_toc_for_multiple_h2_headings() {
 fn no_toc_when_only_one_h2() {
     let src = "# title\n\n## only one section\n\nbody";
     let html = glyph_render::render_markdown_only(src).unwrap();
-    assert!(!html.contains("class=\"toc\""), "expected no TOC; got: {}", html);
+    assert!(
+        !html.contains("class=\"toc\""),
+        "expected no TOC; got: {}",
+        html
+    );
 }
 
 #[test]

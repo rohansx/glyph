@@ -44,7 +44,10 @@ visuals:
         Visual::Diagram(d) => {
             let edges = d.flow.as_ref().unwrap();
             assert_eq!(edges.len(), 2);
-            assert_eq!(edges[0], ["a".to_string(), "b".to_string(), "edge1".to_string()]);
+            assert_eq!(
+                edges[0],
+                ["a".to_string(), "b".to_string(), "edge1".to_string()]
+            );
         }
         _ => panic!("expected diagram"),
     }
@@ -56,8 +59,11 @@ fn rejects_unknown_visual_type() {
     let err = load_sidecar(yaml).unwrap_err();
     let msg = format!("{:#}", err);
     // serde_yaml + serde untagged enums produce error messages with the type name
-    assert!(msg.to_lowercase().contains("unknown") || msg.to_lowercase().contains("variant"),
-            "expected 'unknown' or 'variant' in error; got: {}", msg);
+    assert!(
+        msg.to_lowercase().contains("unknown") || msg.to_lowercase().contains("variant"),
+        "expected 'unknown' or 'variant' in error; got: {}",
+        msg
+    );
 }
 
 #[test]

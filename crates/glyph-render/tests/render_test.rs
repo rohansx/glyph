@@ -9,7 +9,11 @@ fn renders_paragraph() {
 #[test]
 fn renders_heading() {
     let html = render_markdown_only("# title").unwrap();
-    assert!(html.contains("<h1") && html.contains(">title</h1>"), "got: {}", html);
+    assert!(
+        html.contains("<h1") && html.contains(">title</h1>"),
+        "got: {}",
+        html
+    );
 }
 
 #[test]

@@ -6,9 +6,21 @@ fn renders_grid_with_3_cards() {
     let v = Visual::Grid(Grid {
         cols: 3,
         cards: vec![
-            Card { title: "a".into(), badge: None, body: "alpha".into() },
-            Card { title: "b".into(), badge: Some("selected".into()), body: "beta".into() },
-            Card { title: "c".into(), badge: Some("rejected".into()), body: "gamma".into() },
+            Card {
+                title: "a".into(),
+                badge: None,
+                body: "alpha".into(),
+            },
+            Card {
+                title: "b".into(),
+                badge: Some("selected".into()),
+                body: "beta".into(),
+            },
+            Card {
+                title: "c".into(),
+                badge: Some("rejected".into()),
+                body: "gamma".into(),
+            },
         ],
     });
     let html = render_visual("cmp", &v).unwrap();

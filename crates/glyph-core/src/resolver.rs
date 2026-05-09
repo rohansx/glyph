@@ -21,5 +21,8 @@ pub fn resolve_visuals(md: &str, yaml: &str) -> Result<ResolveReport> {
             unresolved.push(name);
         }
     }
-    Ok(ResolveReport { resolved, unresolved })
+    Ok(ResolveReport {
+        resolved,
+        unresolved,
+    })
 }

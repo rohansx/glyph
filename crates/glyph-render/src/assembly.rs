@@ -63,7 +63,9 @@ fn render_node_with_visuals(
         let label = kind.to_uppercase();
         out.push_str(&format!("<aside class=\"callout callout-{}\">", kind));
         out.push_str(&format!("<div class=\"callout-title\">{}</div>", label));
-        let Node::Blockquote(b) = n else { unreachable!() };
+        let Node::Blockquote(b) = n else {
+            unreachable!()
+        };
         for (i, c) in b.children.iter().enumerate() {
             if i == 0 {
                 if let Node::Paragraph(p) = c {
@@ -77,7 +79,7 @@ fn render_node_with_visuals(
                                     if let Some(close) = rest_after.find(']') {
                                         let after = &rest_after[close + 1..];
                                         let after_first_line =
-                                            after.splitn(2, '\n').nth(1).unwrap_or("");
+                                            after.split_once('\n').map(|x| x.1).unwrap_or("");
                                         if !after_first_line.is_empty() {
                                             buf.push_str(&html_escape(after_first_line));
                                         }
@@ -120,9 +122,10 @@ pub fn render_body(src: &str) -> anyhow::Result<String> {
     let mut out = String::new();
     let ss = SyntaxSet::load_defaults_newlines();
     let ts = ThemeSet::load_defaults();
-    let theme = ts.themes.get("InspiredGitHub").unwrap_or_else(|| {
-        ts.themes.values().next().expect("at least one theme")
-    });
+    let theme = ts
+        .themes
+        .get("InspiredGitHub")
+        .unwrap_or_else(|| ts.themes.values().next().expect("at least one theme"));
     render_node(&root, &mut out, &ss, theme)?;
     Ok(out)
 }
@@ -130,32 +133,41 @@ pub fn render_body(src: &str) -> anyhow::Result<String> {
 fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> anyhow::Result<()> {
     match n {
         Node::Root(r) => {
-            for c in &r.children { render_node(c, out, ss, theme)?; }
+            for c in &r.children {
+                render_node(c, out, ss, theme)?;
+            }
         }
         Node::Paragraph(p) => {
             out.push_str("<p>");
-            for c in &p.children { render_inline(c, out)?; }
+            for c in &p.children {
+                render_inline(c, out)?;
+            }
             out.push_str("</p>\n");
         }
         Node::Heading(h) => {
             let text = inline_to_text(&h.children);
             let slug = slugify(&text);
             write!(out, "<h{} id=\"{}\">", h.depth, slug)?;
-            for c in &h.children { render_inline(c, out)?; }
+            for c in &h.children {
+                render_inline(c, out)?;
+            }
             writeln!(out, "</h{}>", h.depth)?;
         }
         Node::Code(c) => {
             let lang = c.lang.as_deref().unwrap_or("");
-            let syntax = ss.find_syntax_by_token(lang)
+            let syntax = ss
+                .find_syntax_by_token(lang)
                 .unwrap_or_else(|| ss.find_syntax_plain_text());
             let mut h = HighlightLines::new(syntax, theme);
             writeln!(out, "<pre><code class=\"lang-{}\">", html_escape(lang))?;
             for line in c.value.split_inclusive('\n') {
                 match h.highlight_line(line, ss) {
-                    Ok(regions) => match styled_line_to_highlighted_html(&regions, IncludeBackground::No) {
-                        Ok(s) => out.push_str(&s),
-                        Err(_) => out.push_str(&html_escape(line)),
-                    },
+                    Ok(regions) => {
+                        match styled_line_to_highlighted_html(&regions, IncludeBackground::No) {
+                            Ok(s) => out.push_str(&s),
+                            Err(_) => out.push_str(&html_escape(line)),
+                        }
+                    }
                     Err(_) => out.push_str(&html_escape(line)),
                 }
             }
@@ -165,7 +177,9 @@ fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> any
         Node::List(l) => {
             let tag = if l.ordered { "ol" } else { "ul" };
             writeln!(out, "<{}>", tag)?;
-            for c in &l.children { render_node(c, out, ss, theme)?; }
+            for c in &l.children {
+                render_node(c, out, ss, theme)?;
+            }
             writeln!(out, "</{}>", tag)?;
         }
         Node::ListItem(li) => {
@@ -173,7 +187,9 @@ fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> any
             for c in &li.children {
                 // List items often wrap their content in a paragraph; unwrap single-paragraph items
                 if let Node::Paragraph(p) = c {
-                    for inline in &p.children { render_inline(inline, out)?; }
+                    for inline in &p.children {
+                        render_inline(inline, out)?;
+                    }
                 } else {
                     render_node(c, out, ss, theme)?;
                 }
@@ -182,7 +198,9 @@ fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> any
         }
         Node::Blockquote(b) => {
             out.push_str("<blockquote>\n");
-            for c in &b.children { render_node(c, out, ss, theme)?; }
+            for c in &b.children {
+                render_node(c, out, ss, theme)?;
+            }
             out.push_str("</blockquote>\n");
         }
         Node::ThematicBreak(_) => {
@@ -203,16 +221,22 @@ fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> any
                         if let Node::TableCell(tc) = cell {
                             let tag = if is_header { "th" } else { "td" };
                             write!(out, "<{}>", tag)?;
-                            for inline in &tc.children { render_inline(inline, out)?; }
+                            for inline in &tc.children {
+                                render_inline(inline, out)?;
+                            }
                             write!(out, "</{}>", tag)?;
                         }
                     }
                     out.push_str("</tr>\n");
-                    if is_header { out.push_str("</thead>\n"); }
+                    if is_header {
+                        out.push_str("</thead>\n");
+                    }
                 }
             }
             // close tbody if there were body rows
-            if t.children.len() > 1 { out.push_str("</tbody>\n"); }
+            if t.children.len() > 1 {
+                out.push_str("</tbody>\n");
+            }
             out.push_str("</table>\n");
         }
         Node::Html(h) => {
@@ -253,7 +277,9 @@ pub fn slugify(s: &str) -> String {
             last_dash = true;
         }
     }
-    while out.ends_with('-') { out.pop(); }
+    while out.ends_with('-') {
+        out.pop();
+    }
     out
 }
 
@@ -266,7 +292,10 @@ pub fn build_toc(root: &Node) -> Option<String> {
     let mut s = String::from("<nav class=\"toc\" aria-label=\"contents\"><ul>");
     for (depth, text, slug) in &entries {
         if *depth == 2 {
-            s.push_str(&format!("<li><a href=\"#{slug}\">{}</a></li>", html_escape(text)));
+            s.push_str(&format!(
+                "<li><a href=\"#{slug}\">{}</a></li>",
+                html_escape(text)
+            ));
         }
     }
     s.push_str("</ul></nav>");
@@ -280,7 +309,9 @@ fn collect_h2_headings(n: &Node, out: &mut Vec<(u8, String, String)>) {
         out.push((h.depth, text, slug));
     }
     if let Some(children) = node_children(n) {
-        for c in children { collect_h2_headings(c, out); }
+        for c in children {
+            collect_h2_headings(c, out);
+        }
     }
 }
 
@@ -304,17 +335,23 @@ fn render_inline(n: &Node, out: &mut String) -> anyhow::Result<()> {
         }
         Node::Strong(s) => {
             out.push_str("<strong>");
-            for c in &s.children { render_inline(c, out)?; }
+            for c in &s.children {
+                render_inline(c, out)?;
+            }
             out.push_str("</strong>");
         }
         Node::Emphasis(e) => {
             out.push_str("<em>");
-            for c in &e.children { render_inline(c, out)?; }
+            for c in &e.children {
+                render_inline(c, out)?;
+            }
             out.push_str("</em>");
         }
         Node::Link(l) => {
             out.push_str(&format!("<a href=\"{}\">", html_escape(&l.url)));
-            for c in &l.children { render_inline(c, out)?; }
+            for c in &l.children {
+                render_inline(c, out)?;
+            }
             out.push_str("</a>");
         }
         Node::Break(_) => out.push_str("<br/>"),
@@ -325,7 +362,10 @@ fn render_inline(n: &Node, out: &mut String) -> anyhow::Result<()> {
 }
 
 pub fn html_escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
 }
 
 pub fn assemble_html(title: &str, body: &str, css: &str) -> String {

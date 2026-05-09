@@ -3,7 +3,7 @@ use glyph_core::parser::parse_markdown;
 #[test]
 fn parses_simple_paragraph() {
     let doc = parse_markdown("hello world").expect("parse ok");
-    assert!(doc.children().len() > 0, "doc should have children");
+    assert!(!doc.children().is_empty(), "doc should have children");
 }
 
 #[test]

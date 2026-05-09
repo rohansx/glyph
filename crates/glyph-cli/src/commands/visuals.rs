@@ -12,9 +12,7 @@ pub fn list() -> Result<()> {
 pub fn show(t: &str) -> Result<()> {
     let detail = match t {
         "grid" => "grid: { type: grid, cols: N, cards: [{ title, badge?, body }] }",
-        "diagram" => {
-            "diagram: { type: diagram, flow|sequence|state: [[from, to, label], ...] }"
-        }
+        "diagram" => "diagram: { type: diagram, flow|sequence|state: [[from, to, label], ...] }",
         "diff" => "diff: { type: diff, from, to, language? }",
         "data" => "data: { type: data, columns: [...], rows: [[...]] }",
         "island" => "island: { type: island, file: path }",

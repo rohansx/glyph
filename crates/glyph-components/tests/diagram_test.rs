@@ -43,7 +43,11 @@ fn state_diagram_emits_state() {
 
 #[test]
 fn missing_subtype_errors() {
-    let v = Visual::Diagram(Diagram { flow: None, sequence: None, state: None });
+    let v = Visual::Diagram(Diagram {
+        flow: None,
+        sequence: None,
+        state: None,
+    });
     assert!(to_mermaid_source(&v).is_err());
 }
 
@@ -55,7 +59,12 @@ fn render_full_via_mmdc() {
         state: None,
     });
     // Skip if mmdc not present (or can't actually render — e.g. missing headless Chrome)
-    if std::process::Command::new("mmdc").arg("--version").status().map(|s| !s.success()).unwrap_or(true) {
+    if std::process::Command::new("mmdc")
+        .arg("--version")
+        .status()
+        .map(|s| !s.success())
+        .unwrap_or(true)
+    {
         eprintln!("mmdc not available; skipping render_full_via_mmdc");
         return;
     }
@@ -66,6 +75,10 @@ fn render_full_via_mmdc() {
             return;
         }
     };
-    assert!(html.contains("<svg"), "got: {}", &html[..200.min(html.len())]);
+    assert!(
+        html.contains("<svg"),
+        "got: {}",
+        &html[..200.min(html.len())]
+    );
     assert!(html.contains("data-visual=\"d\""));
 }
