@@ -1,0 +1,12 @@
+[package]
+name = "glyph-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+glyph-core = { path = "../glyph-core" }
+markdown.workspace = true
+syntect.workspace = true
