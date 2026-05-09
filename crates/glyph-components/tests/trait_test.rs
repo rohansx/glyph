@@ -1,5 +1,5 @@
 use glyph_components::render_visual;
-use glyph_core::{Visual, Grid, Card};
+use glyph_core::{Card, Grid, Visual};
 
 #[test]
 fn render_visual_compiles_for_grid_stub() {
@@ -8,5 +8,6 @@ fn render_visual_compiles_for_grid_stub() {
         cards: vec![Card { title: "a".into(), badge: None, body: "x".into() }],
     });
     let html = render_visual("test", &v).unwrap();
-    assert_eq!(html, "");
+    assert!(html.contains("visual-grid"));
+    assert!(html.contains("data-visual=\"test\""));
 }
