@@ -6,7 +6,8 @@ use syntect::html::{styled_line_to_highlighted_html, IncludeBackground};
 use syntect::parsing::SyntaxSet;
 
 pub fn render_body(src: &str) -> anyhow::Result<String> {
-    let opts = ParseOptions::gfm();
+    let mut opts = ParseOptions::gfm();
+    opts.constructs.frontmatter = true;
     let root = to_mdast(src, &opts).map_err(|e| anyhow::anyhow!("{}", e))?;
     let mut out = String::new();
     let ss = SyntaxSet::load_defaults_newlines();

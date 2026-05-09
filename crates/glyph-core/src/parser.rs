@@ -14,7 +14,8 @@ pub struct Callout {
 }
 
 pub fn parse_markdown(src: &str) -> Result<Document> {
-    let options = ParseOptions::gfm();
+    let mut options = ParseOptions::gfm();
+    options.constructs.frontmatter = true;
     let root = to_mdast(src, &options).map_err(|e| anyhow::anyhow!("{}", e))?;
     Ok(Document { root })
 }
