@@ -1,7 +1,152 @@
-use markdown::{to_html_with_options, Options};
+use markdown::{mdast::Node, to_mdast, ParseOptions};
+use std::fmt::Write;
+use syntect::easy::HighlightLines;
+use syntect::highlighting::{Theme, ThemeSet};
+use syntect::html::{styled_line_to_highlighted_html, IncludeBackground};
+use syntect::parsing::SyntaxSet;
 
 pub fn render_body(src: &str) -> anyhow::Result<String> {
-    to_html_with_options(src, &Options::gfm()).map_err(|e| anyhow::anyhow!("{}", e))
+    let opts = ParseOptions::gfm();
+    let root = to_mdast(src, &opts).map_err(|e| anyhow::anyhow!("{}", e))?;
+    let mut out = String::new();
+    let ss = SyntaxSet::load_defaults_newlines();
+    let ts = ThemeSet::load_defaults();
+    let theme = ts.themes.get("InspiredGitHub").unwrap_or_else(|| {
+        ts.themes.values().next().expect("at least one theme")
+    });
+    render_node(&root, &mut out, &ss, theme)?;
+    Ok(out)
+}
+
+fn render_node(n: &Node, out: &mut String, ss: &SyntaxSet, theme: &Theme) -> anyhow::Result<()> {
+    match n {
+        Node::Root(r) => {
+            for c in &r.children { render_node(c, out, ss, theme)?; }
+        }
+        Node::Paragraph(p) => {
+            out.push_str("<p>");
+            for c in &p.children { render_inline(c, out)?; }
+            out.push_str("</p>\n");
+        }
+        Node::Heading(h) => {
+            write!(out, "<h{}>", h.depth)?;
+            for c in &h.children { render_inline(c, out)?; }
+            writeln!(out, "</h{}>", h.depth)?;
+        }
+        Node::Code(c) => {
+            let lang = c.lang.as_deref().unwrap_or("");
+            let syntax = ss.find_syntax_by_token(lang)
+                .unwrap_or_else(|| ss.find_syntax_plain_text());
+            let mut h = HighlightLines::new(syntax, theme);
+            writeln!(out, "<pre><code class=\"lang-{}\">", html_escape(lang))?;
+            for line in c.value.split_inclusive('\n') {
+                match h.highlight_line(line, ss) {
+                    Ok(regions) => match styled_line_to_highlighted_html(&regions, IncludeBackground::No) {
+                        Ok(s) => out.push_str(&s),
+                        Err(_) => out.push_str(&html_escape(line)),
+                    },
+                    Err(_) => out.push_str(&html_escape(line)),
+                }
+            }
+            // syntect output ends with \n; add the closing tags
+            writeln!(out, "</code></pre>")?;
+        }
+        Node::List(l) => {
+            let tag = if l.ordered { "ol" } else { "ul" };
+            writeln!(out, "<{}>", tag)?;
+            for c in &l.children { render_node(c, out, ss, theme)?; }
+            writeln!(out, "</{}>", tag)?;
+        }
+        Node::ListItem(li) => {
+            out.push_str("<li>");
+            for c in &li.children {
+                // List items often wrap their content in a paragraph; unwrap single-paragraph items
+                if let Node::Paragraph(p) = c {
+                    for inline in &p.children { render_inline(inline, out)?; }
+                } else {
+                    render_node(c, out, ss, theme)?;
+                }
+            }
+            out.push_str("</li>\n");
+        }
+        Node::Blockquote(b) => {
+            out.push_str("<blockquote>\n");
+            for c in &b.children { render_node(c, out, ss, theme)?; }
+            out.push_str("</blockquote>\n");
+        }
+        Node::ThematicBreak(_) => {
+            out.push_str("<hr />\n");
+        }
+        Node::Table(t) => {
+            out.push_str("<table>\n");
+            for (i, row) in t.children.iter().enumerate() {
+                if let Node::TableRow(tr) = row {
+                    let is_header = i == 0;
+                    if is_header {
+                        out.push_str("<thead>\n");
+                    } else if i == 1 {
+                        out.push_str("<tbody>\n");
+                    }
+                    out.push_str("<tr>");
+                    for cell in &tr.children {
+                        if let Node::TableCell(tc) = cell {
+                            let tag = if is_header { "th" } else { "td" };
+                            write!(out, "<{}>", tag)?;
+                            for inline in &tc.children { render_inline(inline, out)?; }
+                            write!(out, "</{}>", tag)?;
+                        }
+                    }
+                    out.push_str("</tr>\n");
+                    if is_header { out.push_str("</thead>\n"); }
+                }
+            }
+            // close tbody if there were body rows
+            if t.children.len() > 1 { out.push_str("</tbody>\n"); }
+            out.push_str("</table>\n");
+        }
+        Node::Html(h) => {
+            // Pass-through raw html (used for things like <details>)
+            out.push_str(&h.value);
+            out.push('\n');
+        }
+        // Unrecognized block nodes — silently skip in v0.1
+        _ => {}
+    }
+    Ok(())
+}
+
+fn render_inline(n: &Node, out: &mut String) -> anyhow::Result<()> {
+    match n {
+        Node::Text(t) => out.push_str(&html_escape(&t.value)),
+        Node::InlineCode(c) => {
+            out.push_str("<code>");
+            out.push_str(&html_escape(&c.value));
+            out.push_str("</code>");
+        }
+        Node::Strong(s) => {
+            out.push_str("<strong>");
+            for c in &s.children { render_inline(c, out)?; }
+            out.push_str("</strong>");
+        }
+        Node::Emphasis(e) => {
+            out.push_str("<em>");
+            for c in &e.children { render_inline(c, out)?; }
+            out.push_str("</em>");
+        }
+        Node::Link(l) => {
+            out.push_str(&format!("<a href=\"{}\">", html_escape(&l.url)));
+            for c in &l.children { render_inline(c, out)?; }
+            out.push_str("</a>");
+        }
+        Node::Break(_) => out.push_str("<br/>"),
+        // Inline-level fallthrough: silently skip unknown
+        _ => {}
+    }
+    Ok(())
+}
+
+pub fn html_escape(s: &str) -> String {
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
 pub fn assemble_html(title: &str, body: &str, css: &str) -> String {
